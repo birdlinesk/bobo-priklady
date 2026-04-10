@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bobo Priklady</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #6c5ce7;
+  --secondary: #00cec9;
+  --accent: #fdcb6e;
+  --success: #00b894;
+  --danger: #e17055;
+  --bg1: #a29bfe;
+  --bg2: #74b9ff;
+  --bg3: #55efc4;
+  --text: #2d3436;
+  --white: #ffffff;
+  --bubble1: #ff6b6b;
+  --bubble2: #feca57;
+  --bubble3: #48dbfb;
+  --bubble4: #ff9ff3;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite;
+  min-height: 100vh;
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.screen.active { display: flex; }
+
+/* === WELCOME SCREEN === */
+.title {
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 900;
+  color: var(--white);
+  text-shadow: 4px 4px 0 var(--primary), 6px 6px 0 rgba(0,0,0,0.1);
+  animation: titleBounce 2s ease infinite;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: var(--white);
+  opacity: 0.9;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+@keyframes titleBounce {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+
+.mascot {
+  font-size: clamp(4rem, 12vw, 8rem);
+  animation: mascotWave 3s ease infinite;
+  margin-bottom: 20px;
+}
+
+@keyframes mascotWave {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-10deg) scale(1.1); }
+  75% { transform: rotate(10deg) scale(1.05); }
+}
+
+.btn {
+  padding: 16px 40px;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  font-weight: 700;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin: 8px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
+.btn:active { transform: translateY(0); }
+
+.btn-primary { background: var(--primary); color: var(--white); }
+.btn-secondary { background: var(--secondary); color: var(--white); }
+.btn-accent { background: var(--accent); color: var(--text); }
+.btn-success { background: var(--success); color: var(--white); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-small { padding: 10px 24px; font-size: 0.95rem; }
+
+.btn-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 15px 0; }
+
+/* === SETUP SCREEN === */
+.setup-card {
+  background: rgba(255,255,255,0.95);
+  border-radius: 24px;
+  padding: 30px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+}
+
+.setup-card h2 {
+  font-size: 1.6rem;
+  color: var(--primary);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.form-group input[type="text"] {
+  width: 100%;
+  padding: 12px 16px;
+  border: 3px solid #dfe6e9;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  transition: border-color 0.3s;
+}
+
+.form-group input[type="text"]:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 10px 18px;
+  border-radius: 25px;
+  border: 3px solid #dfe6e9;
+  background: var(--white);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+  user-select: none;
+}
+
+.chip:hover { border-color: var(--primary); }
+.chip.selected { background: var(--primary); color: var(--white); border-color: var(--primary); }
+.chip.selected-op { background: var(--secondary); color: var(--white); border-color: var(--secondary); }
+
+/* === GAME SCREEN === */
+.game-header {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.player-indicator {
+  background: rgba(255,255,255,0.9);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.score-display {
+  background: rgba(255,255,255,0.9);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.level-badge {
+  background: var(--accent);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.progress-info {
+  background: rgba(255,255,255,0.9);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.question-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 28px;
+  padding: 30px 40px;
+  margin: 20px 0;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+  text-align: center;
+  min-width: 280px;
+}
+
+.question-text {
+  font-size: clamp(2rem, 7vw, 4rem);
+  font-weight: 900;
+  color: var(--primary);
+  letter-spacing: 4px;
+}
+
+.timer-bar {
+  width: 100%;
+  max-width: 700px;
+  height: 8px;
+  background: rgba(255,255,255,0.4);
+  border-radius: 4px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+.timer-fill {
+  height: 100%;
+  background: var(--success);
+  border-radius: 4px;
+  transition: width 0.1s linear, background-color 0.5s;
+  width: 100%;
+}
+
+.timer-fill.warning { background: var(--accent); }
+.timer-fill.danger { background: var(--danger); }
+
+/* === BUBBLE AREA === */
+.bubble-area {
+  position: relative;
+  width: 100%;
+  max-width: 700px;
+  height: 280px;
+  margin: 10px 0;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.bubble {
+  position: absolute;
+  width: clamp(70px, 15vw, 100px);
+  height: clamp(70px, 15vw, 100px);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  font-weight: 900;
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2), inset 0 -3px 8px rgba(0,0,0,0.1), inset 0 3px 8px rgba(255,255,255,0.3);
+  transition: transform 0.2s, opacity 0.5s;
+  user-select: none;
+  z-index: 2;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 20%;
+  width: 25%;
+  height: 20%;
+  background: rgba(255,255,255,0.4);
+  border-radius: 50%;
+}
+
+.bubble:hover { transform: scale(1.15) !important; }
+
+.bubble.pop-correct {
+  animation: popCorrect 0.5s ease forwards;
+}
+
+.bubble.pop-wrong {
+  animation: popWrong 0.5s ease forwards;
+}
+
+.bubble.fade-out {
+  animation: bubbleFadeOut 0.8s ease forwards;
+}
+
+@keyframes float1 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(30px, -20px) rotate(5deg); }
+  50% { transform: translate(-10px, -40px) rotate(-3deg); }
+  75% { transform: translate(-30px, -15px) rotate(4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes float2 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-25px, -30px) rotate(-4deg); }
+  50% { transform: translate(20px, -10px) rotate(6deg); }
+  75% { transform: translate(15px, -35px) rotate(-2deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes float3 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(20px, -25px) rotate(3deg); }
+  50% { transform: translate(-30px, -30px) rotate(-5deg); }
+  75% { transform: translate(-15px, -10px) rotate(2deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes float4 {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-20px, -15px) rotate(-6deg); }
+  50% { transform: translate(25px, -35px) rotate(4deg); }
+  75% { transform: translate(10px, -20px) rotate(-3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes popCorrect {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.8; background: var(--success); }
+  100% { transform: scale(0); opacity: 0; }
+}
+
+@keyframes popWrong {
+  0% { transform: scale(1); opacity: 1; }
+  30% { transform: scale(1.2); background: var(--danger); }
+  100% { transform: scale(0.5); opacity: 0; }
+}
+
+@keyframes bubbleFadeOut {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0.3); }
+}
+
+/* === FEEDBACK OVERLAY === */
+.feedback-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.feedback-overlay.show { display: flex; }
+
+.feedback-text {
+  font-size: clamp(3rem, 10vw, 6rem);
+  font-weight: 900;
+  animation: feedbackPop 1s ease forwards;
+}
+
+.feedback-text.correct { color: var(--success); text-shadow: 3px 3px 0 rgba(0,0,0,0.1); }
+.feedback-text.wrong { color: var(--danger); text-shadow: 3px 3px 0 rgba(0,0,0,0.1); }
+
+@keyframes feedbackPop {
+  0% { transform: scale(0) rotate(-10deg); opacity: 0; }
+  40% { transform: scale(1.3) rotate(5deg); opacity: 1; }
+  70% { transform: scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: scale(0.8); opacity: 0; }
+}
+
+/* === LEVEL UP OVERLAY === */
+.levelup-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(5px);
+}
+
+.levelup-overlay.show { display: flex; }
+
+.levelup-card {
+  background: var(--white);
+  border-radius: 28px;
+  padding: 40px;
+  text-align: center;
+  animation: levelUpBounce 0.8s ease;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.levelup-card .emoji { font-size: 4rem; margin-bottom: 10px; }
+.levelup-card h2 { font-size: 2rem; color: var(--primary); margin-bottom: 5px; }
+.levelup-card p { font-size: 1.2rem; color: #636e72; }
+
+@keyframes levelUpBounce {
+  0% { transform: scale(0) rotate(-20deg); }
+  60% { transform: scale(1.1) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* === STREAK INDICATOR === */
+.streak-display {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.95);
+  padding: 8px 18px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  opacity: 0;
+  transform: translateX(100px);
+  transition: all 0.4s ease;
+  z-index: 50;
+}
+
+.streak-display.show {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* === RESULTS SCREEN === */
+.results-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 28px;
+  padding: 35px;
+  max-width: 550px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+  text-align: center;
+  animation: slideUp 0.6s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.results-card h2 {
+  font-size: 2rem;
+  color: var(--primary);
+  margin-bottom: 20px;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.stat-item {
+  background: #f8f9fa;
+  border-radius: 16px;
+  padding: 15px;
+}
+
+.stat-item .value {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--primary);
+}
+
+.stat-item .label {
+  font-size: 0.85rem;
+  color: #636e72;
+  font-weight: 600;
+}
+
+.vs-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+.vs-player {
+  background: #f8f9fa;
+  border-radius: 20px;
+  padding: 20px;
+  min-width: 160px;
+  flex: 1;
+}
+
+.vs-player.winner { background: #d4fce4; border: 3px solid var(--success); }
+
+.vs-player .name { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+.vs-player .score { font-size: 2.5rem; font-weight: 900; color: var(--primary); }
+.vs-player .accuracy { font-size: 0.9rem; color: #636e72; }
+
+.vs-divider {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--danger);
+}
+
+/* Level progress bar */
+.level-progress {
+  width: 100%;
+  max-width: 700px;
+  margin: 5px 0;
+}
+
+.level-progress-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.level-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.level-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.8);
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+/* Confetti */
+.confetti-container {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  z-index: 300;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -20px;
+  animation: confettiFall 3s ease forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+/* === KEYBOARD INPUT === */
+.keyboard-input-area {
+  width: 100%;
+  max-width: 700px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+
+.keyboard-input-area input {
+  width: 140px;
+  padding: 14px 18px;
+  font-size: 1.6rem;
+  font-weight: 900;
+  text-align: center;
+  border: 4px solid var(--primary);
+  border-radius: 16px;
+  background: rgba(255,255,255,0.95);
+  color: var(--primary);
+  outline: none;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.keyboard-input-area input:focus {
+  border-color: var(--secondary);
+  box-shadow: 0 4px 20px rgba(0,206,201,0.3);
+}
+
+.keyboard-input-area .btn-submit {
+  padding: 14px 24px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  border: none;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--white);
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: all 0.3s;
+}
+
+.keyboard-input-area .btn-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+}
+
+/* Toggle switch */
+.toggle-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 52px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.toggle-switch input { display: none; }
+
+.toggle-slider {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #dfe6e9;
+  border-radius: 28px;
+  transition: background 0.3s;
+}
+
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: var(--success);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(24px);
+}
+
+.toggle-label {
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .setup-card { padding: 20px; }
+  .question-card { padding: 20px 25px; }
+  .bubble-area { height: 220px; }
+  .bubble { width: 65px; height: 65px; font-size: 1.1rem; }
+  .game-header { font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="screen-welcome" class="screen active">
+  <div class="mascot">🤖</div>
+  <h1 class="title">Bobo Priklady</h1>
+  <p class="subtitle">Nauč sa počítať hravou formou!</p>
+  <div class="btn-group">
+    <button class="btn btn-primary" onclick="startMode('solo')">🎮 Hrať sám</button>
+    <button class="btn btn-secondary" onclick="startMode('vs')">👥 Súťaž 2 hráčov</button>
+  </div>
+</div>
+
+<!-- SETUP SCREEN -->
+<div id="screen-setup" class="screen">
+  <div class="setup-card">
+    <h2>⚙️ Nastavenia hry</h2>
+
+    <div class="form-group" id="name-group-1">
+      <label>👤 Meno hráča</label>
+      <input type="text" id="player1-name" placeholder="Zadaj meno..." maxlength="20">
+    </div>
+
+    <div class="form-group" id="name-group-2" style="display:none;">
+      <label>👤 Meno 2. hráča</label>
+      <input type="text" id="player2-name" placeholder="Zadaj meno..." maxlength="20">
+    </div>
+
+    <div class="form-group">
+      <label>🔢 Rozsah čísel</label>
+      <div class="chip-group" id="range-chips">
+        <div class="chip" data-val="10" onclick="selectRange(this)">do 10</div>
+        <div class="chip selected" data-val="20" onclick="selectRange(this)">do 20</div>
+        <div class="chip" data-val="30" onclick="selectRange(this)">do 30</div>
+        <div class="chip" data-val="50" onclick="selectRange(this)">do 50</div>
+        <div class="chip" data-val="100" onclick="selectRange(this)">do 100</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>➕ Operácie</label>
+      <div class="chip-group" id="op-chips">
+        <div class="chip selected-op" data-op="+" onclick="toggleOp(this)">+ Sčítanie</div>
+        <div class="chip selected-op" data-op="-" onclick="toggleOp(this)">− Odčítanie</div>
+        <div class="chip" data-op="*" onclick="toggleOp(this)">× Násobenie</div>
+        <div class="chip" data-op="/" onclick="toggleOp(this)">÷ Delenie</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>📝 Počet príkladov</label>
+      <div class="chip-group" id="count-chips">
+        <div class="chip selected" data-val="10" onclick="selectCount(this)">10</div>
+        <div class="chip" data-val="15" onclick="selectCount(this)">15</div>
+        <div class="chip" data-val="20" onclick="selectCount(this)">20</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>⏱️ Časovač</label>
+      <div class="toggle-group">
+        <label class="toggle-switch">
+          <input type="checkbox" id="timer-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+        <span class="toggle-label" id="timer-label">Zapnutý</span>
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn btn-accent" onclick="showScreen('screen-welcome')">⬅ Späť</button>
+      <button class="btn btn-success" onclick="startGame()">🚀 Štart!</button>
+    </div>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="player-indicator" id="player-indicator"></div>
+    <div class="score-display">
+      ⭐ <span id="score-value">0</span>
+      <span class="level-badge" id="level-badge">Lv.1</span>
+    </div>
+    <div class="progress-info" id="progress-info">1 / 10</div>
+  </div>
+
+  <div class="level-progress">
+    <div class="level-progress-bar">
+      <div class="level-progress-fill" id="level-progress-fill" style="width:0%"></div>
+    </div>
+    <div class="level-progress-label">
+      <span id="level-name-current">Začiatočník</span>
+      <span id="level-name-next">→ Učeň</span>
+    </div>
+  </div>
+
+  <div class="timer-bar">
+    <div class="timer-fill" id="timer-fill"></div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-text" id="question-text">7 + 5 = ?</div>
+  </div>
+
+  <div class="bubble-area" id="bubble-area"></div>
+
+  <div class="keyboard-input-area" id="keyboard-input-area">
+    <input type="number" id="answer-input" placeholder="?" autocomplete="off" inputmode="numeric">
+    <button class="btn-submit" onclick="submitKeyboardAnswer()">OK</button>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="screen-results" class="screen">
+  <div class="results-card" id="results-card"></div>
+</div>
+
+<!-- FEEDBACK OVERLAY -->
+<div class="feedback-overlay" id="feedback-overlay">
+  <div class="feedback-text" id="feedback-text"></div>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div class="levelup-overlay" id="levelup-overlay">
+  <div class="levelup-card" id="levelup-card"></div>
+</div>
+
+<!-- STREAK DISPLAY -->
+<div class="streak-display" id="streak-display"></div>
+
+<!-- CONFETTI -->
+<div class="confetti-container" id="confetti-container"></div>
+
+<script>
+// === STATE ===
+const LEVELS = [
+  { name: 'Začiatočník', emoji: '🌱', min: 0, max: 50 },
+  { name: 'Učeň', emoji: '📚', min: 50, max: 150 },
+  { name: 'Počtár', emoji: '🧮', min: 150, max: 300 },
+  { name: 'Majster', emoji: '🏅', min: 300, max: 500 },
+  { name: 'Matematik', emoji: '🧠', min: 500, max: Infinity },
+];
+
+const BUBBLE_COLORS = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3'];
+const FLOAT_ANIMS = ['float1', 'float2', 'float3', 'float4'];
+const TIME_PER_QUESTION = 12; // seconds
+const BUBBLE_FADE_INTERVAL = 2500; // ms between bubble fades
+
+let state = {
+  mode: 'solo',
+  range: 20,
+  operations: ['+', '-'],
+  totalQuestions: 10,
+  currentQuestion: 0,
+  players: [
+    { name: 'Hráč 1', score: 0, correct: 0, totalTime: 0 },
+    { name: 'Hráč 2', score: 0, correct: 0, totalTime: 0 },
+  ],
+  activePlayer: 0,
+  streak: 0,
+  currentAnswer: 0,
+  questions: [],
+  timerInterval: null,
+  fadeTimeouts: [],
+  timeLeft: TIME_PER_QUESTION,
+  answered: false,
+  previousLevel: 0,
+  timerEnabled: true,
+};
+
+// === SCREEN NAV ===
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// === SETUP ===
+function startMode(mode) {
+  state.mode = mode;
+  document.getElementById('name-group-2').style.display = mode === 'vs' ? 'block' : 'none';
+  document.getElementById('player1-name').value = '';
+  document.getElementById('player2-name').value = '';
+  showScreen('screen-setup');
+}
+
+function selectRange(el) {
+  document.querySelectorAll('#range-chips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.range = parseInt(el.dataset.val);
+}
+
+function toggleOp(el) {
+  el.classList.toggle('selected-op');
+  const ops = [];
+  document.querySelectorAll('#op-chips .chip.selected-op').forEach(c => ops.push(c.dataset.op));
+  state.operations = ops;
+}
+
+function selectCount(el) {
+  document.querySelectorAll('#count-chips .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.totalQuestions = parseInt(el.dataset.val);
+}
+
+// Timer toggle
+document.getElementById('timer-toggle').addEventListener('change', function() {
+  state.timerEnabled = this.checked;
+  document.getElementById('timer-label').textContent = this.checked ? 'Zapnutý' : 'Vypnutý';
+});
+
+// === QUESTION GENERATION ===
+function generateQuestion(range, op) {
+  let a, b, answer;
+  const maxNum = range;
+
+  switch (op) {
+    case '+':
+      a = randInt(1, maxNum);
+      b = randInt(1, maxNum - a);
+      answer = a + b;
+      break;
+    case '-':
+      a = randInt(2, maxNum);
+      b = randInt(1, a);
+      answer = a - b;
+      break;
+    case '*':
+      const mMax = Math.min(maxNum, 10);
+      a = randInt(1, mMax);
+      b = randInt(1, mMax);
+      answer = a * b;
+      break;
+    case '/':
+      b = randInt(1, Math.min(maxNum, 10));
+      answer = randInt(1, Math.min(maxNum, 10));
+      a = b * answer;
+      break;
+  }
+
+  const opSymbol = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
+  return { text: `${a} ${opSymbol} ${b} = ?`, answer };
+}
+
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function generateWrongAnswers(correct, count, range) {
+  const wrongs = new Set();
+  const attempts = 0;
+  while (wrongs.size < count) {
+    let w;
+    const diff = randInt(1, Math.max(5, Math.floor(range / 3)));
+    w = correct + (Math.random() < 0.5 ? diff : -diff);
+    if (w < 0) w = correct + diff;
+    if (w !== correct && !wrongs.has(w)) wrongs.add(w);
+    if (wrongs.size > 100) break; // safety
+  }
+  return Array.from(wrongs);
+}
+
+// === GAME START ===
+function startGame() {
+  if (state.operations.length === 0) {
+    alert('Vyber aspoň jednu operáciu!');
+    return;
+  }
+
+  state.players[0].name = document.getElementById('player1-name').value.trim() || 'Hráč 1';
+  state.players[1].name = document.getElementById('player2-name').value.trim() || 'Hráč 2';
+  state.players[0].score = 0; state.players[0].correct = 0; state.players[0].totalTime = 0;
+  state.players[1].score = 0; state.players[1].correct = 0; state.players[1].totalTime = 0;
+  state.activePlayer = 0;
+  state.currentQuestion = 0;
+  state.streak = 0;
+  state.previousLevel = 0;
+
+  // Pre-generate all questions
+  state.questions = [];
+  for (let i = 0; i < state.totalQuestions; i++) {
+    const op = state.operations[randInt(0, state.operations.length - 1)];
+    state.questions.push(generateQuestion(state.range, op));
+  }
+
+  showScreen('screen-game');
+  showQuestion();
+}
+
+// === SHOW QUESTION ===
+function showQuestion() {
+  if (state.currentQuestion >= state.totalQuestions) {
+    endGame();
+    return;
+  }
+
+  state.answered = false;
+  const q = state.questions[state.currentQuestion];
+  state.currentAnswer = q.answer;
+  state.timeLeft = TIME_PER_QUESTION;
+
+  // Update UI
+  const p = state.players[state.activePlayer];
+  document.getElementById('player-indicator').textContent = `${state.mode === 'vs' ? '🎯 ' : '👤 '}${p.name}`;
+  document.getElementById('score-value').textContent = p.score;
+  document.getElementById('progress-info').textContent = `${state.currentQuestion + 1} / ${state.totalQuestions}`;
+  document.getElementById('question-text').textContent = q.text;
+
+  updateLevelUI(p.score);
+  updateStreakUI();
+
+  // Clear keyboard input
+  const answerInput = document.getElementById('answer-input');
+  answerInput.value = '';
+
+  // Show/hide timer bar
+  document.querySelector('.timer-bar').style.display = state.timerEnabled ? 'block' : 'none';
+
+  // Create bubbles
+  createBubbles(q.answer);
+
+  // Start timer
+  startTimer();
+}
+
+function createBubbles(correct) {
+  const area = document.getElementById('bubble-area');
+  area.innerHTML = '';
+  state.fadeTimeouts.forEach(t => clearTimeout(t));
+  state.fadeTimeouts = [];
+
+  const wrongs = generateWrongAnswers(correct, 3, state.range);
+  const answers = shuffle([correct, ...wrongs]);
+  const areaW = area.offsetWidth;
+  const areaH = area.offsetHeight;
+  const bSize = Math.min(100, areaW * 0.15);
+
+  // Place bubbles in grid positions to avoid overlap
+  const positions = [
+    { x: areaW * 0.15, y: areaH * 0.2 },
+    { x: areaW * 0.6, y: areaH * 0.15 },
+    { x: areaW * 0.1, y: areaH * 0.6 },
+    { x: areaW * 0.55, y: areaH * 0.55 },
+  ];
+
+  answers.forEach((val, i) => {
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.style.background = BUBBLE_COLORS[i];
+    bubble.style.left = `${positions[i].x}px`;
+    bubble.style.top = `${positions[i].y}px`;
+    bubble.style.animation = `${FLOAT_ANIMS[i]} ${3 + i * 0.5}s ease-in-out infinite`;
+    bubble.textContent = val;
+    bubble.dataset.value = val;
+    bubble.onclick = () => selectAnswer(val, bubble);
+    area.appendChild(bubble);
+  });
+
+  // Bubbles stay visible - student must calculate the answer
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+}
+
+// === ANSWER HANDLING ===
+function selectAnswer(value, bubble) {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timerInterval);
+  state.fadeTimeouts.forEach(t => clearTimeout(t));
+
+  const isCorrect = value === state.currentAnswer;
+  const p = state.players[state.activePlayer];
+  const elapsed = state.timerEnabled ? (TIME_PER_QUESTION - state.timeLeft) : 0;
+  p.totalTime += elapsed;
+
+  if (isCorrect) {
+    bubble.classList.add('pop-correct');
+    p.correct++;
+    state.streak++;
+
+    // Score: base 10 + speed bonus + streak bonus
+    let points = 10;
+    if (state.timerEnabled) {
+      const speedBonus = Math.round((state.timeLeft / TIME_PER_QUESTION) * 10);
+      points += speedBonus;
+    }
+    if (state.streak >= 3) points += 5;
+    if (state.streak >= 5) points += 5;
+    p.score += points;
+
+    showFeedback(true, `+${points}`);
+    popOtherBubbles(bubble);
+  } else {
+    bubble.classList.add('pop-wrong');
+    state.streak = 0;
+    showFeedback(false, state.currentAnswer);
+    highlightCorrectBubble();
+  }
+
+  updateStreakUI();
+
+  // Check level up
+  const newLevel = getLevel(p.score);
+  if (newLevel > state.previousLevel) {
+    state.previousLevel = newLevel;
+    setTimeout(() => showLevelUp(newLevel), 800);
+    setTimeout(nextQuestion, 2500);
+  } else {
+    setTimeout(nextQuestion, 1200);
+  }
+}
+
+function handleTimeout() {
+  if (state.answered) return;
+  state.answered = true;
+  clearInterval(state.timerInterval);
+  state.fadeTimeouts.forEach(t => clearTimeout(t));
+  state.streak = 0;
+
+  const p = state.players[state.activePlayer];
+  p.totalTime += TIME_PER_QUESTION;
+
+  showFeedback(false, state.currentAnswer);
+  highlightCorrectBubble();
+  updateStreakUI();
+
+  setTimeout(nextQuestion, 1500);
+}
+
+// === KEYBOARD ANSWER ===
+function submitKeyboardAnswer() {
+  if (state.answered) return;
+  const input = document.getElementById('answer-input');
+  const val = input.value.trim();
+  if (val === '') return;
+
+  const numVal = parseInt(val);
+  if (isNaN(numVal)) return;
+
+  state.answered = true;
+  clearInterval(state.timerInterval);
+  state.fadeTimeouts.forEach(t => clearTimeout(t));
+
+  const isCorrect = numVal === state.currentAnswer;
+  const p = state.players[state.activePlayer];
+  const elapsed = state.timerEnabled ? (TIME_PER_QUESTION - state.timeLeft) : 0;
+  p.totalTime += elapsed;
+
+  if (isCorrect) {
+    p.correct++;
+    state.streak++;
+    let points = 10;
+    if (state.timerEnabled) {
+      const speedBonus = Math.round((state.timeLeft / TIME_PER_QUESTION) * 10);
+      points += speedBonus;
+    }
+    if (state.streak >= 3) points += 5;
+    if (state.streak >= 5) points += 5;
+    p.score += points;
+    showFeedback(true, `+${points}`);
+    // Highlight correct bubble
+    document.querySelectorAll('.bubble').forEach(b => {
+      if (parseInt(b.dataset.value) === state.currentAnswer) {
+        b.classList.add('pop-correct');
+      } else {
+        b.style.opacity = '0.3';
+        b.style.animation = 'none';
+      }
+    });
+  } else {
+    state.streak = 0;
+    showFeedback(false, state.currentAnswer);
+    highlightCorrectBubble();
+  }
+
+  updateStreakUI();
+  const newLevel = getLevel(p.score);
+  if (newLevel > state.previousLevel) {
+    state.previousLevel = newLevel;
+    setTimeout(() => showLevelUp(newLevel), 800);
+    setTimeout(nextQuestion, 2500);
+  } else {
+    setTimeout(nextQuestion, 1200);
+  }
+}
+
+// Enter key for keyboard input
+document.getElementById('answer-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    submitKeyboardAnswer();
+  }
+});
+
+function popOtherBubbles(exceptBubble) {
+  document.querySelectorAll('.bubble').forEach(b => {
+    if (b !== exceptBubble) {
+      b.style.transition = 'opacity 0.4s, transform 0.4s';
+      b.style.opacity = '0.3';
+      b.style.transform = 'scale(0.7)';
+    }
+  });
+}
+
+function highlightCorrectBubble() {
+  document.querySelectorAll('.bubble').forEach(b => {
+    if (parseInt(b.dataset.value) === state.currentAnswer) {
+      b.style.background = 'var(--success)';
+      b.style.transform = 'scale(1.3)';
+      b.style.boxShadow = '0 0 30px var(--success)';
+      b.style.visibility = 'visible';
+      b.style.opacity = '1';
+      b.style.animation = 'none';
+    } else {
+      b.style.opacity = '0.2';
+      b.style.animation = 'none';
+    }
+  });
+}
+
+function nextQuestion() {
+  state.currentQuestion++;
+  if (state.mode === 'vs') {
+    state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+    // In VS mode, each player answers the same question alternately
+    // Actually let's make it: they alternate, each gets next question
+  }
+  showQuestion();
+}
+
+// === TIMER ===
+function startTimer() {
+  const fill = document.getElementById('timer-fill');
+  state.timeLeft = TIME_PER_QUESTION;
+  fill.style.width = '100%';
+  fill.className = 'timer-fill';
+
+  clearInterval(state.timerInterval);
+
+  if (!state.timerEnabled) {
+    // No timer - no countdown, no auto-timeout, bubbles still fade
+    return;
+  }
+
+  state.timerInterval = setInterval(() => {
+    if (state.answered) { clearInterval(state.timerInterval); return; }
+    state.timeLeft -= 0.1;
+    const pct = (state.timeLeft / TIME_PER_QUESTION) * 100;
+    fill.style.width = `${Math.max(0, pct)}%`;
+
+    if (pct < 25) fill.className = 'timer-fill danger';
+    else if (pct < 50) fill.className = 'timer-fill warning';
+    else fill.className = 'timer-fill';
+
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      handleTimeout();
+    }
+  }, 100);
+}
+
+// === LEVEL ===
+function getLevel(score) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (score >= LEVELS[i].min) return i;
+  }
+  return 0;
+}
+
+function updateLevelUI(score) {
+  const lvl = getLevel(score);
+  const level = LEVELS[lvl];
+  const nextLevel = LEVELS[Math.min(lvl + 1, LEVELS.length - 1)];
+
+  document.getElementById('level-badge').textContent = `Lv.${lvl + 1}`;
+  document.getElementById('level-name-current').textContent = `${level.emoji} ${level.name}`;
+
+  if (lvl < LEVELS.length - 1) {
+    document.getElementById('level-name-next').textContent = `→ ${nextLevel.emoji} ${nextLevel.name}`;
+    const progress = ((score - level.min) / (level.max - level.min)) * 100;
+    document.getElementById('level-progress-fill').style.width = `${Math.min(100, progress)}%`;
+  } else {
+    document.getElementById('level-name-next').textContent = '🏆 MAX';
+    document.getElementById('level-progress-fill').style.width = '100%';
+  }
+}
+
+function showLevelUp(lvl) {
+  const level = LEVELS[lvl];
+  const card = document.getElementById('levelup-card');
+  card.innerHTML = `
+    <div class="emoji">${level.emoji}</div>
+    <h2>Level Up!</h2>
+    <p>Si teraz <strong>${level.name}</strong>!</p>
+  `;
+  const overlay = document.getElementById('levelup-overlay');
+  overlay.classList.add('show');
+  spawnConfetti();
+  setTimeout(() => overlay.classList.remove('show'), 2000);
+}
+
+// === FEEDBACK ===
+function showFeedback(correct, text) {
+  const overlay = document.getElementById('feedback-overlay');
+  const fb = document.getElementById('feedback-text');
+  fb.className = `feedback-text ${correct ? 'correct' : 'wrong'}`;
+  fb.textContent = correct ? `✓ ${text}` : `✗ ${text}`;
+  overlay.classList.add('show');
+  // Reset animation
+  fb.style.animation = 'none';
+  fb.offsetHeight;
+  fb.style.animation = '';
+  setTimeout(() => overlay.classList.remove('show'), 1000);
+}
+
+// === STREAK ===
+function updateStreakUI() {
+  const el = document.getElementById('streak-display');
+  if (state.streak >= 2) {
+    el.textContent = `🔥 ${state.streak}× v rade!`;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+// === CONFETTI ===
+function spawnConfetti() {
+  const container = document.getElementById('confetti-container');
+  const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#55efc4', '#a29bfe'];
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = `${Math.random() * 100}%`;
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = `${Math.random() * 1}s`;
+    c.style.animationDuration = `${2 + Math.random() * 2}s`;
+    c.style.width = `${6 + Math.random() * 8}px`;
+    c.style.height = c.style.width;
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(c);
+    setTimeout(() => c.remove(), 4000);
+  }
+}
+
+// === END GAME ===
+function endGame() {
+  clearInterval(state.timerInterval);
+  state.fadeTimeouts.forEach(t => clearTimeout(t));
+
+  const card = document.getElementById('results-card');
+
+  if (state.mode === 'solo') {
+    const p = state.players[0];
+    const accuracy = state.totalQuestions > 0 ? Math.round((p.correct / state.totalQuestions) * 100) : 0;
+    const avgTime = p.correct > 0 ? (p.totalTime / state.totalQuestions).toFixed(1) : '-';
+    const lvl = getLevel(p.score);
+    const level = LEVELS[lvl];
+
+    card.innerHTML = `
+      <h2>${level.emoji} Výborne, ${p.name}!</h2>
+      <div class="stat-grid">
+        <div class="stat-item">
+          <div class="value">⭐ ${p.score}</div>
+          <div class="label">Body</div>
+        </div>
+        <div class="stat-item">
+          <div class="value">${accuracy}%</div>
+          <div class="label">Správnosť</div>
+        </div>
+        <div class="stat-item">
+          <div class="value">${p.correct}/${state.totalQuestions}</div>
+          <div class="label">Správne</div>
+        </div>
+        <div class="stat-item">
+          <div class="value">${avgTime}s</div>
+          <div class="label">Priem. čas</div>
+        </div>
+      </div>
+      <p style="margin:10px 0; font-size:1.1rem;">Level: <strong>${level.name}</strong> (Lv.${lvl + 1})</p>
+      <p style="margin-bottom:5px; font-size:0.9rem; color:#636e72;">
+        Rozsah: do ${state.range} | Operácie: ${state.operations.map(o => ({'+':'+','-':'−','*':'×','/':'÷'})[o]).join(', ')}
+      </p>
+      <div class="btn-group" style="margin-top:20px;">
+        <button class="btn btn-success" onclick="startGame()">🔄 Hrať znova</button>
+        <button class="btn btn-accent" onclick="showScreen('screen-setup')">⚙️ Nastavenia</button>
+        <button class="btn btn-primary" onclick="showScreen('screen-welcome')">🏠 Domov</button>
+      </div>
+    `;
+
+    if (accuracy >= 80) spawnConfetti();
+  } else {
+    // VS mode
+    const p1 = state.players[0];
+    const p2 = state.players[1];
+    // In VS: each player answers roughly half the questions
+    const p1q = Math.ceil(state.totalQuestions / 2);
+    const p2q = Math.floor(state.totalQuestions / 2);
+    const p1acc = p1q > 0 ? Math.round((p1.correct / p1q) * 100) : 0;
+    const p2acc = p2q > 0 ? Math.round((p2.correct / p2q) * 100) : 0;
+    const winner = p1.score > p2.score ? 0 : (p2.score > p1.score ? 1 : -1);
+
+    let winnerText = '';
+    if (winner === 0) winnerText = `🏆 ${p1.name} vyhráva!`;
+    else if (winner === 1) winnerText = `🏆 ${p2.name} vyhráva!`;
+    else winnerText = '🤝 Remíza!';
+
+    card.innerHTML = `
+      <h2>${winnerText}</h2>
+      <div class="vs-container">
+        <div class="vs-player ${winner === 0 ? 'winner' : ''}">
+          <div class="name">${p1.name}</div>
+          <div class="score">⭐ ${p1.score}</div>
+          <div class="accuracy">${p1.correct}/${p1q} správne (${p1acc}%)</div>
+        </div>
+        <div class="vs-divider">VS</div>
+        <div class="vs-player ${winner === 1 ? 'winner' : ''}">
+          <div class="name">${p2.name}</div>
+          <div class="score">⭐ ${p2.score}</div>
+          <div class="accuracy">${p2.correct}/${p2q} správne (${p2acc}%)</div>
+        </div>
+      </div>
+      <p style="margin-bottom:5px; font-size:0.9rem; color:#636e72;">
+        Rozsah: do ${state.range} | Operácie: ${state.operations.map(o => ({'+':'+','-':'−','*':'×','/':'÷'})[o]).join(', ')}
+      </p>
+      <div class="btn-group" style="margin-top:20px;">
+        <button class="btn btn-success" onclick="startGame()">🔄 Hrať znova</button>
+        <button class="btn btn-accent" onclick="showScreen('screen-setup')">⚙️ Nastavenia</button>
+        <button class="btn btn-primary" onclick="showScreen('screen-welcome')">🏠 Domov</button>
+      </div>
+    `;
+
+    if (winner >= 0) spawnConfetti();
+  }
+
+  showScreen('screen-results');
+}
+
+// Prevent zoom on double-tap for mobile
+document.addEventListener('touchend', e => {
+  if (e.target.classList.contains('bubble') || e.target.classList.contains('btn')) {
+    e.preventDefault();
+  }
+}, { passive: false });
+</script>
+</body>
+</html>
